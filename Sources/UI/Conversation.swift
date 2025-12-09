@@ -177,20 +177,25 @@ private extension Conversation {
 			case let .sessionUpdated(_, session):
 				self.session = session
 			case let .conversationItemCreated(_, item, previousItemId):
+				guard !entries.contains(where: { $0.id == item.id }) else { break }
 				if let previousItemId, let index = entries.firstIndex(where: { $0.id == previousItemId }) {
 					entries.insert(item, at: index + 1)
 				} else {
 					entries.append(item)
 				}
 			case let .conversationItemAdded(_, item, previousItemId):
+				guard !entries.contains(where: { $0.id == item.id }) else { break }
 				if let previousItemId, let index = entries.firstIndex(where: { $0.id == previousItemId }) {
 					entries.insert(item, at: index + 1)
 				} else {
 					entries.append(item)
 				}
 			case let .responseOutputItemAdded(_, _, _, item):
-				// Add items (including function calls) when they're created during response generation
-				entries.append(item)
+				// Add items (including function calls) when created during response generation
+				// Check for duplicates since conversationItemAdded may also fire
+				if !entries.contains(where: { $0.id == item.id }) {
+					entries.append(item)
+				}
 			case let .conversationItemDeleted(_, itemId):
 				entries.removeAll { $0.id == itemId }
 			case let .conversationItemInputAudioTranscriptionCompleted(_, itemId, contentIndex, transcript, _, _):

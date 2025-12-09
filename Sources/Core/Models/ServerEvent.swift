@@ -22,6 +22,20 @@ import MetaCodable
 		public var token: String
 	}
 
+	/// Usage statistics for transcription (simpler than Response.Usage)
+	public struct TranscriptionUsage: Equatable, Hashable, Codable, Sendable {
+		public let type: String
+		public let totalTokens: Int
+		public let inputTokens: Int
+		public let outputTokens: Int
+		public let inputTokenDetails: InputTokenDetails?
+
+		public struct InputTokenDetails: Equatable, Hashable, Codable, Sendable {
+			public let textTokens: Int
+			public let audioTokens: Int
+		}
+	}
+
 	/// Returned when an error occurs.
 	/// - Parameter eventId: The unique ID of the server event.
 	/// - Parameter error: Details of the error.
@@ -90,7 +104,7 @@ import MetaCodable
 		contentIndex: Int,
 		transcript: String,
 		logprobs: [LogProb]?,
-		usage: Response.Usage
+		usage: TranscriptionUsage?
 	)
 
 	/// Returned when the text value of an input audio transcription content part is updated.
@@ -223,6 +237,14 @@ import MetaCodable
 	/// - Parameter responseId: The ID of the Response to which the output audio belongs.
 	@CodedAs("output_audio_buffer.stopped")
 	case outputAudioBufferStopped(eventId: String, responseId: String)
+
+	/// Returned when the output audio buffer is cleared (WebRTC/SIP only).
+	/// This happens when the user interrupts or when the client emits output_audio_buffer.clear.
+	///
+	/// - Parameter eventId: The unique ID of the server event.
+	/// - Parameter responseId: The ID of the Response to which the output audio belongs.
+	@CodedAs("output_audio_buffer.cleared")
+	case outputAudioBufferCleared(eventId: String, responseId: String)
 
 	/// Returned when a new Response is created.
 	///
@@ -548,6 +570,7 @@ extension ServerEvent: Identifiable {
 			case let .inputAudioBufferTimeoutTriggered(id, _, _, _): id
 			case let .outputAudioBufferStarted(id, _): id
 			case let .outputAudioBufferStopped(id, _): id
+			case let .outputAudioBufferCleared(id, _): id
 			case let .responseCreated(id, _): id
 			case let .responseDone(id, _): id
 			case let .responseOutputItemAdded(id, _, _, _): id

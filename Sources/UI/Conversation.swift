@@ -176,8 +176,18 @@ private extension Conversation {
 				if let sessionUpdateCallback { try updateSession(withChanges: sessionUpdateCallback) }
 			case let .sessionUpdated(_, session):
 				self.session = session
-			case let .conversationItemCreated(_, item, _):
-				entries.append(item)
+			case let .conversationItemCreated(_, item, previousItemId):
+				if let previousItemId, let index = entries.firstIndex(where: { $0.id == previousItemId }) {
+					entries.insert(item, at: index + 1)
+				} else {
+					entries.append(item)
+				}
+			case let .conversationItemAdded(_, item, previousItemId):
+				if let previousItemId, let index = entries.firstIndex(where: { $0.id == previousItemId }) {
+					entries.insert(item, at: index + 1)
+				} else {
+					entries.append(item)
+				}
 			case let .conversationItemDeleted(_, itemId):
 				entries.removeAll { $0.id == itemId }
 			case let .conversationItemInputAudioTranscriptionCompleted(_, itemId, contentIndex, transcript, _, _):

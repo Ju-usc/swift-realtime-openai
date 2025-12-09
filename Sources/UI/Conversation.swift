@@ -188,6 +188,9 @@ private extension Conversation {
 				} else {
 					entries.append(item)
 				}
+			case let .responseOutputItemAdded(_, _, _, item):
+				// Add items (including function calls) when they're created during response generation
+				entries.append(item)
 			case let .conversationItemDeleted(_, itemId):
 				entries.removeAll { $0.id == itemId }
 			case let .conversationItemInputAudioTranscriptionCompleted(_, itemId, contentIndex, transcript, _, _):

@@ -23,6 +23,28 @@ import MetaCodable
 		}
 	}
 
+	/// An image content part for vision input.
+	public struct Image: Equatable, Hashable, Codable, Sendable {
+		/// Nested image URL object (matches API structure)
+		public struct ImageURL: Equatable, Hashable, Codable, Sendable {
+			public var url: String
+
+			public init(url: String) {
+				self.url = url
+			}
+		}
+
+		public var imageUrl: ImageURL
+
+		public init(url: String) {
+			self.imageUrl = ImageURL(url: url)
+		}
+
+		enum CodingKeys: String, CodingKey {
+			case imageUrl = "image_url"
+		}
+	}
+
 	public enum ContentPart: Equatable, Hashable, Sendable {
 		case text(String)
 		case audio(Audio)
@@ -38,6 +60,7 @@ import MetaCodable
 			case audio(Audio)
 			case inputText(String)
 			case inputAudio(Audio)
+			case inputImage(Image)
 
 			public var text: String? {
 				switch self {
@@ -45,6 +68,7 @@ import MetaCodable
 					case let .inputText(text): text
 					case let .audio(audio): audio.transcript
 					case let .inputAudio(audio): audio.transcript
+					case .inputImage: nil
 				}
 			}
 		}
@@ -419,6 +443,7 @@ extension Item.Message.Content: Codable {
 		case text
 		case audio
 		case transcript
+		case imageUrl = "image_url"
 	}
 
 	private struct Text: Codable {
@@ -444,6 +469,8 @@ extension Item.Message.Content: Codable {
 				self = try .audio(Item.Audio(from: decoder))
 			case "input_audio":
 				self = try .inputAudio(Item.Audio(from: decoder))
+			case "input_image":
+				self = try .inputImage(Item.Image(from: decoder))
 			default:
 				throw DecodingError.dataCorruptedError(forKey: .type, in: container, debugDescription: "Unknown content type: \(type)")
 		}
@@ -467,6 +494,9 @@ extension Item.Message.Content: Codable {
 				try container.encode(audio.audio, forKey: .audio)
 				try container.encode("input_audio", forKey: .type)
 				try container.encode(audio.transcript, forKey: .transcript)
+			case let .inputImage(image):
+				try container.encode("input_image", forKey: .type)
+				try container.encode(image.imageUrl, forKey: .imageUrl)
 		}
 	}
 }

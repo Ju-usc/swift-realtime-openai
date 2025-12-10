@@ -40,7 +40,7 @@ import MetaCodable
 			self.imageUrl = ImageURL(url: url)
 		}
 
-		enum CodingKeys: String, CodingKey {
+		private enum CodingKeys: String, CodingKey {
 			case imageUrl = "image_url"
 		}
 	}

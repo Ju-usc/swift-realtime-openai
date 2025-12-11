@@ -253,6 +253,7 @@ private extension Conversation {
 			case let .responseFunctionCallArgumentsDone(_, _, itemId, _, _, arguments):
 				updateEvent(id: itemId) { functionCall in
 					functionCall.arguments = arguments
+					functionCall.status = .completed
 				}
 			case .inputAudioBufferSpeechStarted:
 				isUserSpeaking = true
